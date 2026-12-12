@@ -1,0 +1,4 @@
+[engine]
+nodes = 256
+hash_mb = 16
+timeout_seconds = 10.0

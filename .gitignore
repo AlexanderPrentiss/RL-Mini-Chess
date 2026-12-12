@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local engine build and generated research outputs
+/.local-engine/
+/data/
+/artifacts/
+/results/
