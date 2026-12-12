@@ -227,3 +227,6 @@ __marimo__/
 /data/
 /artifacts/
 /results/
+
+# Local project plan and implementation notes
+/Agents/
