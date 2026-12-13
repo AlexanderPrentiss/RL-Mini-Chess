@@ -97,3 +97,60 @@ def test_opponent_can_refute_an_apparently_winning_line():
     result = search(Trap(), Neutral(), simulations=128, seed=2)
     assert result.move == "safe"
     assert result.values["trap"] < 0 == result.values["safe"]
+
+
+def test_three_ply_search_against_exhaustive_negamax():
+    # The player at depth three is the opponent. These are that player's utilities.
+    outcomes = {"aaa": 1, "aab": -1, "aba": -1, "abb": 0,
+                "baa": -1, "bab": 0, "bba": 1, "bbb": 1}
+
+    @dataclass(frozen=True)
+    class Binary:
+        path: str = ""
+
+        def legal_moves(self):
+            return [] if self.is_terminal() else ["a", "b"]
+
+        def is_terminal(self):
+            return self.path in outcomes
+
+        def apply_move(self, move):
+            return Binary(self.path + move)
+
+        def terminal_value(self):
+            return outcomes[self.path]
+
+    def exact(state):
+        if state.is_terminal():
+            return state.terminal_value()
+        return max(-exact(state.apply_move(move)) for move in state.legal_moves())
+
+    root = Binary()
+    actions = {move: -exact(root.apply_move(move)) for move in root.legal_moves()}
+    assert actions == {"a": 1, "b": -1}
+    for seed in (0, 3, 7, 11):
+        result = search(root, Neutral(), simulations=128, seed=seed)
+        assert result.move == "a" and result.values["a"] > 0 > result.values["b"]
+
+
+def test_debug_observer_reconstructs_the_next_simulation():
+    import math
+    from neural_mcts.search.mcts import uct_score
+
+    previous = {}
+    predicted = None
+
+    def observe(root):
+        nonlocal predicted
+        visited = [move for move, child in root.children.items()
+                   if child.visits != previous.get(move, 0)]
+        assert len(visited) == 1
+        if predicted is not None:
+            assert predicted == visited[0]
+        previous.update({move: child.visits for move, child in root.children.items()})
+        predicted = root.unvisited[-1] if root.unvisited else max(
+            root.children, key=lambda m: uct_score(math.log(root.visits),
+                -root.children[m].total / root.children[m].visits, root.children[m].visits, math.sqrt(2)))
+    inspected = search(Tree(), Neutral(), simulations=64, seed=7, observe_root=observe)
+    plain = search(Tree(), Neutral(), simulations=64, seed=7)
+    assert inspected.visits == plain.visits and inspected.values == plain.values

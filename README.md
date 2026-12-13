@@ -26,6 +26,16 @@ pytest -q
 
 On the existing checkout, activate the venv and export the path to reuse the compiled binary. The CLI also accepts `--engine` and `--nodes`. Each invocation prints one JSON record suitable for redirection. The optional simulation count adds a material-guided decision and a separate, root-restricted engine judgment of the chosen action.
 
+## Watch self-play
+
+With the project environment active, run the terminal viewer from the repository root.
+
+```bash
+python -m neural_mcts.watch
+```
+
+The board updates after each move, with White at the bottom. Both sides use material-guided MCTS. The viewer uses Pyffish for the rules and runs independently of the reference engine. Use `--delay` to change the pause in seconds, `--simulations` to change the search budget per turn, and `--seed` to replay a game. Press Ctrl+C to stop.
+
 ## Results
 
 The starting position had seven legal moves. Pyffish and Fairy-Stockfish agreed on all seven, and the engine honored each root-move restriction.

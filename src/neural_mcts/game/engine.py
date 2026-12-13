@@ -50,6 +50,8 @@ def parse_info(line: str) -> tuple[str, int, int] | None:
     if tokens[:1] != ["info"] or "score" not in tokens or tokens[1:2] == ["string"]:
         return None
     try:
+        if "multipv" in tokens and int(tokens[tokens.index("multipv") + 1]) != 1:
+            return None
         index = tokens.index("score")
         kind, raw = tokens[index + 1:index + 3]
         nodes = int(tokens[tokens.index("nodes") + 1])

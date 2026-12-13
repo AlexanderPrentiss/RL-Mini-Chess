@@ -73,3 +73,20 @@ def test_failed_handshake(tmp_path, behavior, expected):
     worker.chmod(0o700)
     with pytest.raises(EngineError, match=expected):
         ReferenceEngine(str(worker), timeout=.5)
+
+
+def test_secondary_pv_cannot_replace_primary_score():
+    assert parse_info("info multipv 2 score cp -80 nodes 120 pv a2a3") is None
+    assert parse_info("info multipv 1 score cp 9 nodes 120 pv b2b3") == ("cp", 9, 120)
+
+
+@pytest.mark.parametrize("fen,sign", [
+    ("rnb1k/ppppp/5/PPPPP/RNBQK w - - 0 1", 1),
+    ("rnbqk/ppppp/5/PPPPP/RNB1K b - - 0 1", 1),
+    ("rnbqk/ppppp/5/PPPPP/RNB1K w - - 0 1", -1),
+    ("rnb1k/ppppp/5/PPPPP/RNBQK b - - 0 1", -1),
+])
+def test_live_cp_perspective(binary, fen, sign):
+    with ReferenceEngine(binary) as engine:
+        score = engine.evaluate(GameState(fen), 256)
+    assert score.kind == "cp" and score.raw * sign > 0 and score.value() * sign > 0

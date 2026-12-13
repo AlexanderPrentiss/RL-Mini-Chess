@@ -1,4 +1,5 @@
 """Value-only UCT with one fresh tree per decision."""
+from collections.abc import Callable
 from dataclasses import dataclass, field
 import math
 from random import Random
@@ -6,6 +7,14 @@ from time import perf_counter
 from typing import Generic
 
 from ..evaluation.base import Evaluator, S
+
+
+def uct_score(parent_log_visits: float, root_side_mean: float, visits: int,
+              exploration: float) -> float:
+    """Parent-side score. Unvisited moves have expansion priority."""
+    if visits == 0:
+        return math.inf
+    return root_side_mean + exploration * math.sqrt(parent_log_visits / visits)
 
 
 @dataclass
@@ -28,8 +37,8 @@ class Node(Generic[S]):
     def select(self, exploration: float) -> "Node[S]":
         """Select a visited child by parent-side UCT, breaking ties by insertion."""
         log_visits = math.log(self.visits)
-        return max(self.children.values(), key=lambda child: (
-            -child.total / child.visits + exploration * math.sqrt(log_visits / child.visits)
+        return max(self.children.values(), key=lambda child: uct_score(
+            log_visits, -child.total / child.visits, child.visits, exploration
         ))
 
 
@@ -51,8 +60,9 @@ class SearchResult:
 
 def search(state: S, evaluator: Evaluator[S], *, simulations: int | None = None,
            seconds: float | None = None, seed: int = 0,
-           exploration: float = math.sqrt(2)) -> SearchResult:
-    """Choose by visit count using exactly one budget. Timed simulations run to completion."""
+           exploration: float = math.sqrt(2),
+           observe_root: Callable[[Node[S]], None] | None = None) -> SearchResult:
+    """Choose by visit count. Optional read-only observers see the root after each backup."""
     if (simulations is None) == (seconds is None):
         raise ValueError("Supply exactly one search budget")
     if simulations is not None and (type(simulations) is not int or simulations < 0):
@@ -99,6 +109,8 @@ def search(state: S, evaluator: Evaluator[S], *, simulations: int | None = None,
             ancestor.visits += 1
             ancestor.total += value
             value = -value
+        if observe_root is not None:
+            observe_root(root)
 
     visits = {action: 0 for action in order}
     values: dict[str, float | None] = dict.fromkeys(order)
