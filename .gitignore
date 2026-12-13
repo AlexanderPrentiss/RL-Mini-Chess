@@ -230,3 +230,5 @@ __marimo__/
 
 # Local project plan and implementation notes
 /Agents/
+
+/.venv-pilot/

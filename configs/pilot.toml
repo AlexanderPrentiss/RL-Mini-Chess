@@ -1,0 +1,34 @@
+[data]
+seed = 539
+train = 800
+validation = 100
+test = 100
+development = 10
+benchmark = 10
+stride = 3
+max_plies = 90
+policies = ["random", "weak", "strong"]
+generation_nodes = [0, 32, 256]
+random_probability = [1.0, 0.45, 0.15]
+label_nodes = 1500
+quality_nodes = 6000
+quality_count = 36
+tau = 400
+
+[training]
+widths = [16, 64]
+seeds = [539]
+epochs = 10
+batch = 64
+lr = 0.001
+device = "cpu"
+
+[search]
+reference_nodes = 12000
+stronger_nodes = 48000
+simulations = [4, 16, 32]
+seconds = [0.075]
+seeds = [7]
+rollout_cap = 80
+checkpoint_width = 16
+intermediate_epochs = [0, 5]
