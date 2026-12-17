@@ -1,0 +1,13 @@
+{
+  "benchmark_actions": 377,
+  "bounds": 0,
+  "defined_rho": 16,
+  "development_agreement": 0.85,
+  "generation_seconds": 102.29087860600157,
+  "mean_change": 0.055650789579849536,
+  "mean_rho": 0.9449704238549737,
+  "reference_seconds": 22.664430373999494,
+  "saturated": 201,
+  "ties": 16,
+  "training_seconds": 22.08109033800247
+}

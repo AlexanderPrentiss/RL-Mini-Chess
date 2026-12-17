@@ -1,0 +1,33 @@
+kind,threshold,baseline,model,status,baseline_budget,model_budget,budget_ratio,latency_ratio
+simulations,0.2,rollout,h1024,not reached,,,,
+simulations,0.2,material,h1024,not reached,,,,
+simulations,0.2,rollout,h16,not reached,,,,
+simulations,0.2,material,h16,not reached,,,,
+simulations,0.2,rollout,h256,not reached,,,,
+simulations,0.2,material,h256,not reached,,,,
+simulations,0.2,rollout,h64,not reached,,,,
+simulations,0.2,material,h64,not reached,,,,
+simulations,0.3,rollout,h1024,not reached,,16.0,,
+simulations,0.3,material,h1024,reached,32.0,16.0,2.0,0.6396654010349903
+simulations,0.3,rollout,h16,not reached,,16.0,,
+simulations,0.3,material,h16,reached,32.0,16.0,2.0,1.204207845621859
+simulations,0.3,rollout,h256,not reached,,16.0,,
+simulations,0.3,material,h256,reached,32.0,16.0,2.0,1.1109375362977958
+simulations,0.3,rollout,h64,not reached,,16.0,,
+simulations,0.3,material,h64,reached,32.0,16.0,2.0,1.1924776834495812
+seconds,0.2,rollout,h1024,not reached,,0.1,,
+seconds,0.2,material,h1024,reached,0.025,0.1,0.25,0.25013566578386576
+seconds,0.2,rollout,h16,not reached,,0.025,,
+seconds,0.2,material,h16,reached,0.025,0.025,1.0,0.9976514519819887
+seconds,0.2,rollout,h256,not reached,,0.1,,
+seconds,0.2,material,h256,reached,0.025,0.1,0.25,0.2504079703128182
+seconds,0.2,rollout,h64,not reached,,0.025,,
+seconds,0.2,material,h64,reached,0.025,0.025,1.0,0.9980195279921726
+seconds,0.3,rollout,h1024,not reached,,0.025,,
+seconds,0.3,material,h1024,reached,0.025,0.025,1.0,0.9934211933444175
+seconds,0.3,rollout,h16,not reached,,0.025,,
+seconds,0.3,material,h16,reached,0.025,0.025,1.0,0.9976514519819887
+seconds,0.3,rollout,h256,not reached,,0.025,,
+seconds,0.3,material,h256,reached,0.025,0.025,1.0,0.9973556126675864
+seconds,0.3,rollout,h64,not reached,,0.025,,
+seconds,0.3,material,h64,reached,0.025,0.025,1.0,0.9980195279921726

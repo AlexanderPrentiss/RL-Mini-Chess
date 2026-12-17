@@ -1,0 +1,43 @@
+{
+  "bounded": 623,
+  "counts": {
+    "benchmark": 40,
+    "development": 20,
+    "test": 625,
+    "train": 5000,
+    "validation": 625
+  },
+  "games": {
+    "test": 41,
+    "train": 339,
+    "validation": 43
+  },
+  "label_seconds": 92.88689664291633,
+  "labels": {
+    "cp": 3752,
+    "mate": 2139,
+    "terminal": 359
+  },
+  "logical_label_id": "50865a4325da6ccea9dd1b2361270ef549b796aa43667e32d37627ea9091214f",
+  "mean": 0.0959700116717263,
+  "nodes": 34258557,
+  "policies": {
+    "random": 3090,
+    "strong": 1407,
+    "weak": 1753
+  },
+  "quality_bounded_high": 7,
+  "quality_bounded_low": 17,
+  "quality_mae": 0.03531713727894317,
+  "quality_median": 1.312550068632845e-11,
+  "quality_n": 150,
+  "quality_p90": 0.11041870897721055,
+  "quality_seconds": 3.8704746359944693,
+  "quality_sign_changes": 5,
+  "saturated": 3915,
+  "signs": {
+    "-1.0": 2563,
+    "0.0": 488,
+    "1.0": 3199
+  }
+}
