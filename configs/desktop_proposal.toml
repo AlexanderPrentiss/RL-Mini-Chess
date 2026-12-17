@@ -1,0 +1,37 @@
+# Proposal for owner review. Never invoked by the pilot commands.
+[data]
+seed = 1539
+train = 5000
+validation = 625
+test = 625
+development = 20
+benchmark = 40
+balance_reference_turns = true
+exclude_positions = "data/w1/positions.jsonl"
+stride = 3
+max_plies = 90
+policies = ["random", "weak", "strong"]
+generation_nodes = [0, 32, 256]
+random_probability = [1.0, 0.45, 0.15]
+label_nodes = 6000
+quality_nodes = 24000
+quality_count = 150
+tau = 400
+
+[training]
+widths = [16, 64, 256, 1024]
+seeds = [539, 540]
+epochs = 25
+batch = 64
+lr = 0.001
+device = "cuda"
+
+[search]
+reference_nodes = 12000
+stronger_nodes = 48000
+simulations = [16, 32, 64]
+seconds = [0.250, 0.750]
+seeds = [7, 8]
+rollout_cap = 80
+checkpoint_width = 16
+intermediate_epochs = []

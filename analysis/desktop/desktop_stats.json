@@ -1,0 +1,124 @@
+{
+  "labels": {
+    "bounded": 187,
+    "counts": {
+      "benchmark": 10,
+      "development": 10,
+      "test": 100,
+      "train": 1000,
+      "validation": 100
+    },
+    "games": {
+      "test": 7,
+      "train": 69,
+      "validation": 7
+    },
+    "label_seconds": 12.076608857010797,
+    "labels": {
+      "cp": 884,
+      "mate": 245,
+      "terminal": 71
+    },
+    "logical_label_id": "c232971c14a2129453810adbe3e22b27dbbc0f839debb4e132daf918fe2bbfad",
+    "mean": 0.09866972584391859,
+    "nodes": 1685111,
+    "policies": {
+      "random": 569,
+      "strong": 260,
+      "weak": 371
+    },
+    "quality_bounded_high": 2,
+    "quality_bounded_low": 5,
+    "quality_mae": 0.04549657472336441,
+    "quality_median": 2.9390379019389457e-12,
+    "quality_n": 36,
+    "quality_p90": 0.10994931143551034,
+    "quality_seconds": 0.46816016400043736,
+    "quality_sign_changes": 2,
+    "saturated": 627,
+    "signs": {
+      "-1.0": 480,
+      "0.0": 92,
+      "1.0": 628
+    }
+  },
+  "generation_seconds": 37.691234564001206,
+  "development_agreement": 0.8,
+  "development_mean_change": 0.04430804742110661,
+  "development_rho": 0.927965172674581,
+  "reference_actions": 329,
+  "reference_seconds": 11.958199345001049,
+  "reference_bounds": 0,
+  "selected_nodes": 48000,
+  "thresholds": [
+    0.55,
+    0.6
+  ],
+  "training": [
+    {
+      "best_validation": 0.6389827728271484,
+      "config": {
+        "batch": 64,
+        "device": "cuda",
+        "epochs": 10,
+        "lr": 0.001,
+        "seeds": [
+          539
+        ],
+        "widths": [
+          16,
+          64
+        ]
+      },
+      "dataset_id": "fad2c97a82490d0ca4098cc92d52eb3492aa514d4ac03c4b9175f47c5107c84d",
+      "parameters": 5505,
+      "seconds": 0.9437664609995409,
+      "training_seed": 539,
+      "width": 16
+    },
+    {
+      "best_validation": 0.6278805732727051,
+      "config": {
+        "batch": 64,
+        "device": "cuda",
+        "epochs": 10,
+        "lr": 0.001,
+        "seeds": [
+          539
+        ],
+        "widths": [
+          16,
+          64
+        ]
+      },
+      "dataset_id": "fad2c97a82490d0ca4098cc92d52eb3492aa514d4ac03c4b9175f47c5107c84d",
+      "parameters": 25089,
+      "seconds": 0.24791723900125362,
+      "training_seed": 539,
+      "width": 64
+    }
+  ],
+  "scaling": [
+    {
+      "workers": 1,
+      "seconds": 15.1,
+      "generation_seconds": 6.728176968999833,
+      "labels_per_wall_second": 14.56953642384106,
+      "logical_label_id": "739fe727e5f1951bb9142d5d24d4afb68b3c4db21695eea966260f2a326d8828"
+    },
+    {
+      "workers": 2,
+      "seconds": 15.85,
+      "generation_seconds": 8.255107429000418,
+      "labels_per_wall_second": 13.8801261829653,
+      "logical_label_id": "739fe727e5f1951bb9142d5d24d4afb68b3c4db21695eea966260f2a326d8828"
+    },
+    {
+      "workers": 4,
+      "seconds": 12.23,
+      "generation_seconds": 6.754697285001384,
+      "labels_per_wall_second": 17.988552739165986,
+      "logical_label_id": "739fe727e5f1951bb9142d5d24d4afb68b3c4db21695eea966260f2a326d8828"
+    }
+  ]
+}

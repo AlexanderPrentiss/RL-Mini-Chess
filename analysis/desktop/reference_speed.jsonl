@@ -1,0 +1,3 @@
+{"workers": 1, "seconds": 16.002367269000388, "actions": 329, "actual_nodes": 10839597, "actions_per_second": 20.5594581395051, "nodes_per_second": 677374.592007918}
+{"workers": 2, "seconds": 11.861735028000112, "actions": 329, "actual_nodes": 10839597, "actions_per_second": 27.73624593901162, "nodes_per_second": 913828.9613123785}
+{"workers": 4, "seconds": 9.827107307000915, "actions": 329, "actual_nodes": 10839597, "actions_per_second": 33.47882441108764, "nodes_per_second": 1103030.2876898248}

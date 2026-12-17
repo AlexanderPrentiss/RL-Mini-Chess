@@ -1,6 +1,7 @@
 """Compare fixed-simulation UCT and one-ply greedy decisions on frozen positions."""
 import argparse
 import json
+import os
 from random import Random
 
 from pilot_io import append_trials, arguments, inputs
@@ -35,7 +36,14 @@ def measure(args: argparse.Namespace, mode: str) -> None:
                 for seed in sc["seeds"]:
                     jobs.append((i,name,mode,budget,seed))
     Random(539).shuffle(jobs)
-    with append_trials(args.out / f"{mode}.csv") as (done, save):
+    shard = os.getenv("GARDNER_SHARD") if mode == "simulations" else None
+    if shard is not None:
+        index, count = map(int, shard.split("/"))
+        if not 0 <= index < count <= 4:
+            raise ValueError("Expected zero-based shard index/count, at most four")
+        jobs = jobs[index::count]
+    filename = f"quality-{index}-of-{count}.csv" if shard else f"{mode}.csv"
+    with append_trials(args.out / filename) as (done, save):
         for i, name, kind, budget, seed in jobs:
             entry = reference["benchmark"][i]
             position = entry["position"]

@@ -109,7 +109,7 @@ def main() -> None:
                     for (pid, _), scores in g.action_scores.items()]
     g["certified"] = (g.action_gap > 2*g.epsilon)
     assert (g.regret <= 2*g.epsilon + 1e-8).all()
-    pairs = paired.drop(columns=["rank_rho"]).join(g[["regret","rank_rho","best_action_agreement","epsilon","certified"]],rsuffix="_greedy",how="inner").reset_index()
+    pairs = paired.drop(columns=["rank_rho"]).merge(g[["regret","rank_rho","best_action_agreement","epsilon","certified"]],left_index=True,right_index=True,suffixes=("","_greedy"),how="inner").reset_index()
     pairs["gain"] = pairs.regret_greedy-pairs.regret
     pairs["gap_bin"] = pd.cut(pairs.action_gap, [-1,1e-8,.10,2],
                               labels=["Tied","Small (≤0.10)","Large (>0.10)"])
@@ -140,7 +140,7 @@ def main() -> None:
         ax.plot(trace.epoch, trace.validation_mse, color=color, label=f"{model} validation")
     ax.set(xlabel="Epoch", ylabel="Mean squared error")
     dc = meta["config"]["data"]
-    ax.set_title(f"Learning curves · {dc['train']} training and {dc['validation']} validation positions")
+    ax.set_title(f"Preliminary pilot · Learning curves · {dc['train']} training and {dc['validation']} validation positions")
     ax.legend(fontsize=8)
     export(fig,out,"training")
     errors = []
@@ -149,12 +149,12 @@ def main() -> None:
         errors.append(predictions.assign(checkpoint=name, squared_error=(predictions.prediction-predictions.target)**2))
     pd.concat(errors).groupby(["checkpoint","game_id"]).agg(n=("squared_error","size"),
         mse=("squared_error","mean")).to_csv(out/"per_game_mse.csv")
-    fig, axs = plt.subplots(1,2,figsize=(8.5,3.5),layout="constrained")
+    fig, axs = plt.subplots(1,2,figsize=(10,3.5),layout="constrained")
     for ax,field,ylabel in zip(axs,["mse","inference_us"],["Held-out MSE","Median CPU forward (µs)"]):
         ax.plot(best.parameters,best[field],marker="o",color="#087e82")
         ax.set(xscale="log",xlabel="Trainable parameters",ylabel=ylabel)
         ax.set_xticks(best.parameters,[f"{int(p):,}\nH={w}" for p,w in zip(best.parameters,best.width)])
-    fig.suptitle(f"Validation-selected checkpoints · {int(best.n.iloc[0])} held-out positions · 200 timed forwards/model")
+    fig.suptitle(f"Preliminary pilot · Validation-selected checkpoints · {int(best.n.iloc[0])} held-out positions · 200 forwards/model")
     export(fig,out,"capacity")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     primary = families[families.kind=="simulations"]
@@ -167,7 +167,7 @@ def main() -> None:
         axs[0].fill_between(t.budget,t.lo,t.hi,color=color,alpha=.09)
     axs[0].set_xticks(sorted(primary.budget.unique()),[f"{b:g}" for b in sorted(primary.budget.unique())])
     axs[1].legend(fontsize=8)
-    fig.suptitle(f"Fresh UCT decisions · {n} paired positions · shaded 95% position bootstrap")
+    fig.suptitle(f"Preliminary pilot · Fresh UCT decisions · {n} paired positions · shaded 95% position bootstrap")
     export(fig,out,"search_efficiency")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     primary_time=families[families.kind=="seconds"]
@@ -180,7 +180,7 @@ def main() -> None:
     axs[1].set(xlabel="Requested deadline (ms)",ylabel="Mean completed simulations")
     axs[0].legend(fontsize=8)
     deadlines = ", ".join(f"{b*1000:g}" for b in sorted(primary_time.budget.unique()))
-    fig.suptitle(f"Fixed deadline · {deadlines} ms · {n} positions per method")
+    fig.suptitle(f"Preliminary pilot · Fixed deadline · {deadlines} ms · {n} positions per method")
     export(fig,out,"fixed_time")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     for name, t in pairs[pairs.evaluator.str.endswith("-best")].groupby("evaluator"):
@@ -197,7 +197,7 @@ def main() -> None:
     axs[1].set(xlabel="Completed simulations",ylabel="Mean reference regret",xscale="log")
     axs[1].set_xticks(sorted(primary.budget.unique()),[f"{b:g}" for b in sorted(primary.budget.unique())])
     axs[1].legend(fontsize=8)
-    fig.suptitle(f"Action gaps and fixed-width checkpoints · {n} positions per decision curve")
+    fig.suptitle(f"Preliminary pilot · Action gaps and fixed-width checkpoints · {n} positions per decision curve")
     export(fig,out,"gaps_checkpoints")
 
 

@@ -1,0 +1,17 @@
+kind,threshold,baseline,model,status,baseline_budget,model_budget,budget_ratio,latency_ratio
+simulations,0.55,rollout,h16,reached,4.0,4.0,1.0,35.72995466305488
+simulations,0.55,material,h16,reached,4.0,4.0,1.0,0.9940102937029043
+simulations,0.55,rollout,h64,reached,4.0,4.0,1.0,35.55451651753924
+simulations,0.55,material,h64,reached,4.0,4.0,1.0,0.989129589985387
+simulations,0.6,rollout,h16,reached,4.0,4.0,1.0,35.72995466305488
+simulations,0.6,material,h16,reached,4.0,4.0,1.0,0.9940102937029043
+simulations,0.6,rollout,h64,reached,4.0,4.0,1.0,35.55451651753924
+simulations,0.6,material,h64,reached,4.0,4.0,1.0,0.989129589985387
+seconds,0.55,rollout,h16,reached,0.075,0.075,1.0,4.909255556721347
+seconds,0.55,material,h16,reached,0.075,0.075,1.0,0.9730881428834695
+seconds,0.55,rollout,h64,reached,0.075,0.075,1.0,4.909787178440921
+seconds,0.55,material,h64,reached,0.075,0.075,1.0,0.9731935182883226
+seconds,0.6,rollout,h16,reached,0.075,0.075,1.0,4.909255556721347
+seconds,0.6,material,h16,reached,0.075,0.075,1.0,0.9730881428834695
+seconds,0.6,rollout,h64,reached,0.075,0.075,1.0,4.909787178440921
+seconds,0.6,material,h64,reached,0.075,0.075,1.0,0.9731935182883226
