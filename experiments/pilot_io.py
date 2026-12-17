@@ -51,6 +51,12 @@ def inputs(args: argparse.Namespace) -> tuple[dict, dict, dict[str, Path]]:
                          if l.startswith("model name")), platform=platform.platform(),
                 python=platform.python_version(), versions={k:version(k) for k in
                     ("torch","numpy","pandas","pyarrow","pyffish","matplotlib")})
+    if cfg["search"].get("pinned_binding"):
+        from pyffish import _pyffish as pyffish
+        binding = Path(pyffish.__file__)
+        if binding.parent.resolve() != Path("artifacts/binding/pyffish").resolve():
+            raise RuntimeError("M7 requires the pinned source build on PYTHONPATH")
+        meta["binding_sha256"] = digest(binding)
     guard = args.out / "run.json"
     with directory_lock(args.out):
         if guard.exists():

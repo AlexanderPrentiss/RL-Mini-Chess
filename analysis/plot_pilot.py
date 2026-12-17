@@ -132,6 +132,7 @@ def main() -> None:
     best = (acc[acc.checkpoint.str.endswith("-best")].groupby(["width","parameters"],as_index=False)
             .mean(numeric_only=True).sort_values("width"))
     n = len(ref["benchmark"])
+    stage = "M7" if meta["config"]["search"].get("pinned_binding") else "Preliminary pilot"
     curves = pd.read_csv(args.run/"training_curves.csv")
     fig, ax = plt.subplots(figsize=(6.6,3.8), layout="constrained")
     for model, trace in curves.groupby("model"):
@@ -140,7 +141,7 @@ def main() -> None:
         ax.plot(trace.epoch, trace.validation_mse, color=color, label=f"{model} validation")
     ax.set(xlabel="Epoch", ylabel="Mean squared error")
     dc = meta["config"]["data"]
-    ax.set_title(f"Preliminary pilot · Learning curves · {dc['train']} training and {dc['validation']} validation positions")
+    ax.set_title(f"{stage} · Learning curves · {dc['train']} training and {dc['validation']} validation positions")
     ax.legend(fontsize=8)
     export(fig,out,"training")
     errors = []
@@ -154,7 +155,7 @@ def main() -> None:
         ax.plot(best.parameters,best[field],marker="o",color="#087e82")
         ax.set(xscale="log",xlabel="Trainable parameters",ylabel=ylabel)
         ax.set_xticks(best.parameters,[f"{int(p):,}\nH={w}" for p,w in zip(best.parameters,best.width)])
-    fig.suptitle(f"Preliminary pilot · Validation-selected checkpoints · {int(best.n.iloc[0])} held-out positions · 200 forwards/model")
+    fig.suptitle(f"{stage} · Validation-selected checkpoints · {int(best.n.iloc[0])} held-out positions · 200 forwards/model")
     export(fig,out,"capacity")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     primary = families[families.kind=="simulations"]
@@ -167,7 +168,7 @@ def main() -> None:
         axs[0].fill_between(t.budget,t.lo,t.hi,color=color,alpha=.09)
     axs[0].set_xticks(sorted(primary.budget.unique()),[f"{b:g}" for b in sorted(primary.budget.unique())])
     axs[1].legend(fontsize=8)
-    fig.suptitle(f"Preliminary pilot · Fresh UCT decisions · {n} paired positions · shaded 95% position bootstrap")
+    fig.suptitle(f"{stage} · Fresh UCT decisions · {n} paired positions · shaded 95% position bootstrap")
     export(fig,out,"search_efficiency")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     primary_time=families[families.kind=="seconds"]
@@ -180,7 +181,7 @@ def main() -> None:
     axs[1].set(xlabel="Requested deadline (ms)",ylabel="Mean completed simulations")
     axs[0].legend(fontsize=8)
     deadlines = ", ".join(f"{b*1000:g}" for b in sorted(primary_time.budget.unique()))
-    fig.suptitle(f"Preliminary pilot · Fixed deadline · {deadlines} ms · {n} positions per method")
+    fig.suptitle(f"{stage} · Fixed deadline · {deadlines} ms · {n} positions per method")
     export(fig,out,"fixed_time")
     fig, axs = plt.subplots(1,2,figsize=(10,4),layout="constrained")
     for name, t in pairs[pairs.evaluator.str.endswith("-best")].groupby("evaluator"):
@@ -197,7 +198,7 @@ def main() -> None:
     axs[1].set(xlabel="Completed simulations",ylabel="Mean reference regret",xscale="log")
     axs[1].set_xticks(sorted(primary.budget.unique()),[f"{b:g}" for b in sorted(primary.budget.unique())])
     axs[1].legend(fontsize=8)
-    fig.suptitle(f"Preliminary pilot · Action gaps and fixed-width checkpoints · {n} positions per decision curve")
+    fig.suptitle(f"{stage} · Action gaps and fixed-width checkpoints · {n} positions per decision curve")
     export(fig,out,"gaps_checkpoints")
 
 

@@ -72,7 +72,7 @@ def _prepare(data: Path, out: Path, config: Path) -> None:
                 result = search(state, MaterialEvaluator(), simulations=budget, seed=sc["seeds"][0])
                 regrets[budget].append(decision_metrics(h["scores"], result.move)["regret"])
         # Predetermined: spend the larger budget if top sets agree on fewer than 90%.
-        chosen = high if np.mean([d["agreement"] for d in dev]) < .9 else low
+        chosen = high if sc.get("force_high", False) or np.mean([d["agreement"] for d in dev]) < .9 else low
         # Round development material regret up to the next 0.05 before opening benchmark scores.
         thresholds = sorted({max(.05, float(np.ceil(np.mean(v)*20)/20)) for v in regrets.values()})
         thresholds = sc.get("thresholds", thresholds)
