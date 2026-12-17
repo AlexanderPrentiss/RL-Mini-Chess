@@ -16,6 +16,14 @@ from neural_mcts.models.value import ValueMLP, split_tensors
 def train(width: int, seed: int, cfg: dict, data: Path, out: Path, dataset_id: str) -> None:
     """Select checkpoints by validation MSE using a fixed, independent shuffle stream."""
     start = perf_counter()
+    if (out / "training.json").exists():
+        previous = read_json(out / "training.json")
+        if (previous["config"], previous["dataset_id"], previous["training_seed"], previous["width"]) != (
+                cfg, dataset_id, seed, width):
+            raise ValueError("Incompatible existing model")
+        if not (out / "best.pt").exists():
+            raise ValueError("Missing selected weights")
+        return
     out.mkdir(parents=True, exist_ok=False)
     torch.manual_seed(seed)
     order_rng = torch.Generator().manual_seed(seed)

@@ -1,6 +1,7 @@
 """Generate disjoint Gardner trajectories and resume fixed-budget teacher labeling."""
 import argparse
 import fcntl
+from itertools import chain
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -14,6 +15,7 @@ import tomllib
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from . import workers
 from ..game.engine import ReferenceEngine, engine_path
 from ..game.state import GameState
 
@@ -56,7 +58,7 @@ def states(rows: list[dict]) -> Iterator[tuple[dict, GameState]]:
         yield row, state
 
 
-def generate(cfg: dict, engine: ReferenceEngine) -> tuple[list[dict], dict]:
+def generate(cfg: dict, engine: ReferenceEngine, jobs=None) -> tuple[list[dict], dict]:
     """Assign each new game its split and policy before drawing any moves."""
     output, games, seen = [], [], set()
     if cfg.get("exclude_positions"):
@@ -65,9 +67,16 @@ def generate(cfg: dict, engine: ReferenceEngine) -> tuple[list[dict], dict]:
     for split in SPLITS:
         independent = split in ("development", "benchmark")
         remaining = cfg[split]
+        pending = {}
         game = 0
         while remaining > 0:
             seed = cfg["seed"] + SPLITS.index(split) * 10**9 + game
+            if jobs:
+                if not pending:
+                    for j in range(game, game + 4):
+                        args = cfg, seed + j - game, j % len(cfg["policies"])
+                        pending[j] = jobs.submit(workers.trajectory, args)
+                path = pending.pop(game).result()
             rng = random.Random(seed)
             policy = game % len(cfg["policies"])
             game_id = f"{split}-{game}"
@@ -82,7 +91,7 @@ def generate(cfg: dict, engine: ReferenceEngine) -> tuple[list[dict], dict]:
                 sample = (ply % cfg["stride"] == 0 or terminal)
                 if independent:
                     sample = (ply >= target_ply and (not balance_turn or ply % 2 == target_parity)
-                              and len(state.legal_moves()) >= 2)
+                              and not terminal and len(state.legal_moves()) >= 2)
                 if sample:
                     candidates += 1
                     key = " ".join(state.fen.split()[:2])
@@ -101,7 +110,10 @@ def generate(cfg: dict, engine: ReferenceEngine) -> tuple[list[dict], dict]:
                             break
                 if terminal or ply == cfg["max_plies"]:
                     break
-                if rng.random() < cfg["random_probability"][policy]:
+                if jobs:
+                    state = path[ply + 1]
+                    continue
+                elif rng.random() < cfg["random_probability"][policy]:
                     move = rng.choice(sorted(state.legal_moves()))
                 else:
                     move = engine.evaluate(state, cfg["generation_nodes"][policy]).bestmove
@@ -126,7 +138,7 @@ def score(state: GameState, engine: ReferenceEngine, nodes: int, tau: float,
                 label_nodes_actual=result.nodes, label_nodes_requested=nodes)
 
 
-def journal(path: Path, rows: list[dict], engine: ReferenceEngine, nodes: int, tau: float) -> list[dict]:
+def journal(path: Path, rows: list[dict], engine: ReferenceEngine, nodes: int, tau: float, jobs=None) -> list[dict]:
     """Flush each label and resume by stable ID, discarding an incomplete final line."""
     if path.exists():
         with path.open("rb+") as stream:
@@ -137,7 +149,17 @@ def journal(path: Path, rows: list[dict], engine: ReferenceEngine, nodes: int, t
     prior = records(path) if path.exists() else []
     done = {r["position_id"] for r in prior}
     with path.open("a") as stream:
-        for row, state in states([r for r in rows if r["position_id"] not in done]):
+        todo = [r for r in rows if r["position_id"] not in done]
+        if jobs:
+            for i in range(0, len(todo), 128):
+                chunk = todo[i:i+128]
+                batches = ((chunk[j:j+12], nodes, tau) for j in range(0, len(chunk), 12))
+                for item in chain.from_iterable(jobs.map(workers.label_batch, batches)):
+                    stream.write(json.dumps(item) + "\n")
+                    stream.flush()
+                    prior.append(item)
+            return prior
+        for row, state in states(todo):
             start = perf_counter()
             label = score(state, engine, nodes, tau)
             item = row | label | dict(engine_version=engine.version, label_seconds=perf_counter()-start)
@@ -158,11 +180,11 @@ def directory_lock(out: Path) -> Iterator[None]:
 
 def prepare(cfg: dict, out: Path) -> None:
     """Create or resume one single-writer data directory under an immutable protocol."""
-    with directory_lock(out), ReferenceEngine() as engine:
-        _prepare(cfg, out, engine)
+    with directory_lock(out), ReferenceEngine() as engine, workers.pool() as jobs:
+        _prepare(cfg, out, engine, jobs)
 
 
-def _prepare(cfg: dict, out: Path, engine: ReferenceEngine) -> None:
+def _prepare(cfg: dict, out: Path, engine: ReferenceEngine, jobs=None) -> None:
     protocol = dict(schema=1, config=cfg, engine=engine.version,
                     engine_sha256=digest(Path(engine_path())), hash_mb=16, threads=1,
                     nnue=False, reset="ucinewgame per search")
@@ -176,7 +198,7 @@ def _prepare(cfg: dict, out: Path, engine: ReferenceEngine) -> None:
     generation = out / "generation.json"
     if not generation.exists():
         start = perf_counter()
-        rows, summary = generate(cfg, engine)
+        rows, summary = generate(cfg, engine, jobs)
         temp = raw.with_suffix(".tmp")
         temp.write_text("".join(json.dumps(row) + "\n" for row in rows))
         temp.replace(raw)
@@ -185,10 +207,10 @@ def _prepare(cfg: dict, out: Path, engine: ReferenceEngine) -> None:
         raise ValueError("Raw trajectory fingerprint mismatch")
     rows = records(raw)
     labeled = journal(out / "labels.jsonl", [r for r in rows if r["split"] in SPLITS[:3]],
-                      engine, cfg["label_nodes"], cfg["tau"])
+                      engine, cfg["label_nodes"], cfg["tau"], jobs)
     sample = [r for r in labeled if r["split"] == "train" and not r["is_terminal"]]
     random.Random(cfg["seed"]).shuffle(sample)
-    journal(out / "quality.jsonl", sample[:cfg["quality_count"]], engine, cfg["quality_nodes"], cfg["tau"])
+    journal(out / "quality.jsonl", sample[:cfg["quality_count"]], engine, cfg["quality_nodes"], cfg["tau"], jobs)
     table = out / "labels.parquet"
     temp = table.with_suffix(".tmp")
     pq.write_table(pa.Table.from_pylist(labeled), temp)

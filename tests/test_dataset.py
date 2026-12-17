@@ -53,3 +53,23 @@ def test_balanced_reference_sampling():
     rows, _ = generate(cfg, Teacher())
     for split in ("development","benchmark"):
         assert [r["side_to_move"] for r in rows if r["split"]==split] == ["w","b"]
+
+
+def test_parallel_matches_serial(tmp_path, monkeypatch):
+    """Engine worker count may affect time, never logical targets or ordering."""
+    from neural_mcts.data.pilot import prepare, records
+    from neural_mcts.game.engine import engine_path
+    if not engine_path():
+        pytest.skip("Fairy-Stockfish required")
+    cfg = tomllib.loads(Path("configs/desktop.toml").read_text())["data"]
+    cfg.update(train=9, validation=4, test=3, development=1, benchmark=1,
+               max_plies=12, quality_count=2, label_nodes=80, quality_nodes=160)
+    outputs = []
+    for n in (1, 2):
+        monkeypatch.setenv("GARDNER_WORKERS", str(n))
+        dest = tmp_path / str(n)
+        prepare(cfg, dest)
+        outputs.append([{k:v for k,v in row.items() if k != "label_seconds"}
+                        for name in ("positions", "labels", "quality")
+                        for row in records(dest / f"{name}.jsonl")])
+    assert outputs[0] == outputs[1]
